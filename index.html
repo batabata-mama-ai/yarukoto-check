@@ -291,6 +291,11 @@
         border:2.5px solid var(--red);background:var(--card);color:var(--red-deep);
         border-radius:999px;padding:5px 14px;
       }
+      .pp-edit{
+        flex:none;min-height:40px;font-size:13px;font-weight:800;
+        border:2.5px solid var(--blue);background:var(--card);color:var(--blue-deep);
+        border-radius:999px;padding:5px 14px;
+      }
       .pp-empty{font-size:13.5px;color:var(--ink-soft);font-weight:700}
       .pp-add select{
         flex:1;min-width:0;font-family:inherit;font-size:16px;font-weight:700;
@@ -324,6 +329,9 @@
       .kid-btn.active{background:var(--blue);border-color:var(--blue-deep);color:#fff;box-shadow:0 3px 0 var(--blue-deep)}
       .pp-week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:6px 0 10px}
       .pp-week button{min-height:44px;min-width:0;border:2.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font-family:inherit;font-weight:800;font-size:15px;padding:0}
+      .pp-daypick{grid-template-columns:repeat(4,1fr)}
+      .pp-daypick .own-dot{font-size:10px;color:var(--yellow-deep);margin-left:3px;vertical-align:top}
+      .pp-week button.on .own-dot{color:#fff}
       .pp-week button.on{background:var(--blue);border-color:var(--blue-deep);color:#fff}
       .pp-add.pp-dayrow{margin:4px 0;align-items:center}
       .pp-dayrow span{flex:none;width:64px;font-size:14.5px;font-weight:800}
@@ -956,10 +964,6 @@
         <p class="mr-note">いろが こいほど たくさん できた日。🐣は たまごが われた日だよ。</p>
       </section>
 
-      <div class="actions">
-        <button class="btn btn-ghost" id="resetDayBtn" type="button">↩️ このひを はじめから</button>
-        <button class="btn btn-danger" id="resetWeekBtn" type="button">🗑️ 1しゅうかん リセット</button>
-      </div>
 
       <div class="parent-corner">
         <button class="btn btn-ghost" id="parentBtn" type="button" style="width:100%;white-space:normal;line-height:1.4">⚙️ 設定（保護者の方へ）<br /><span style="font-size:13px">お子さんの名前・学年・お休みの曜日／記録のバックアップ</span></button>
@@ -986,7 +990,7 @@
             <p class="pp-saved" id="easySavedText" aria-live="polite"></p>
           </div>
           <details class="pp-more" id="ppMore">
-            <summary>⚙️ こまかい設定（必要なときだけ）<span>きょうだい・祝日・やること・お手伝い・シール</span></summary>
+            <summary>⚙️ こまかい設定（必要なときだけ）<span>きょうだい・祝日・やること・お手伝い・シール・リセット</span></summary>
           <label for="kidAddInput">👧👦 きょうだいで使う</label>
           <p class="pp-note">子どもを追加すると、画面の一番上に名前のボタンが出て、タップで切り替えられます。チェック・図鑑・ごほうびの星・やること・お休みの日などの記録は、子どもごとに別々です。</p>
           <div id="kidList"></div>
@@ -997,26 +1001,10 @@
           <label>🎌 祝日・振替休日</label>
           <p id="restToggleText"></p>
           <button class="btn btn-ghost" id="restToggleBtn" type="button" style="width:100%">お休みモード</button>
-          <label for="presetEditSelect">📋 やることのセット</label>
-          <p class="pp-note">「毎日のミッション」のほかに、習い事の日などのセットを作れます（「毎日のミッション」をコピーして作り、そこから追加・削除します）。</p>
-          <div class="pp-add">
-            <input id="presetNameInput" type="text" maxlength="12" placeholder="例：スイミングの日" autocomplete="off" />
-            <button class="btn btn-ghost" id="presetCreateBtn" type="button">作る</button>
-          </div>
-          <div class="pp-sec-title">曜日ごとのセット</div>
-          <div id="dayPresetList"></div>
-          <label for="presetEditSelect">編集するセット</label>
-          <div class="pp-add">
-            <select id="presetEditSelect" aria-label="編集するセット"></select>
-          </div>
-          <div id="presetOps" hidden>
-            <div class="pp-add">
-              <input id="presetRenameInput" type="text" maxlength="12" aria-label="セットの名前" autocomplete="off" />
-              <button class="btn btn-ghost" id="presetRenameBtn" type="button">名前を変更</button>
-            </div>
-            <button class="btn btn-ghost" id="presetDeleteBtn" type="button" style="width:100%;margin-bottom:6px">🗑️ このセットを削除</button>
-          </div>
-          <label for="missionLabelInput"><span id="editPresetName"></span>のやることの追加・削除</label>
+          <label>📋 曜日ごとの やること</label>
+          <p class="pp-note">曜日を選ぶと、その曜日のやることを追加・削除できます（例：「土」を選んで「スイミング」を追加）。「毎日」を直すと、ぜんぶの曜日が変わります（●の曜日は、その曜日だけのやることがあります）。</p>
+          <div class="pp-week pp-daypick" id="dayTargetPick"></div>
+          <label for="missionLabelInput"><span id="editPresetName"></span>のやること</label>
           <p class="pp-note" id="ppNeedInfo"></p>
           <div class="pp-add">
             <select id="missionSecSelect" aria-label="どの時間帯のやることか">
@@ -1054,6 +1042,10 @@
             <button class="btn btn-ghost" id="starGiveBtn" type="button" style="flex:1">あげる</button>
             <button class="btn btn-ghost" id="starTakeBtn" type="button" style="flex:1">減らす</button>
           </div>
+          <label>🧹 リセット</label>
+          <p class="pp-note">まちがえてチェックしたときなどに使います。元に戻せません。</p>
+          <button class="btn btn-ghost" id="resetDayBtn" type="button" style="width:100%">↩️ <span id="resetDayLabel">この日</span>のチェックをはじめから</button>
+          <button class="btn btn-danger" id="resetWeekBtn" type="button" style="width:100%;margin-top:8px">🗑️ 1週間分をリセット</button>
           </details>
           <div class="pp-backup">
             <div class="pp-step">② 記録のバックアップ</div>
@@ -3029,10 +3021,13 @@
       }
       var resetDayBtn = document.getElementById("resetDayBtn");
       var resetWeekBtn = document.getElementById("resetWeekBtn");
-      resetDayBtn.addEventListener("click", function(){ openGate(doResetDay); });
-      resetWeekBtn.addEventListener("click", function(){ openGate(doResetWeek); });
-      addLongPress(resetDayBtn, doResetDay);
-      addLongPress(resetWeekBtn, doResetWeek);
+      /* 設定の中に うつした（設定は もう けいさんロックの 内がわなので、ここは かくにんだけ。長押しの近道は 外した） */
+      resetDayBtn.addEventListener("click", function(){
+        if(window.confirm(DAYS_K[currentDay] + "曜日のチェックをはじめからにしますか？（元に戻せません）")) doResetDay();
+      });
+      resetWeekBtn.addEventListener("click", function(){
+        if(window.confirm("1週間分のチェックをリセットしますか？（元に戻せません）")) doResetWeek();
+      });
 
       /* ---------- 大人コーナー（お休みモード切替・おてつだい追加／削除） ----------
          リセットと同じ保護者ガード（けいさんロック or 3秒長押し）の内側に置く */
@@ -3057,6 +3052,8 @@
             btn.textContent = on ? "ふつうのやることに戻す" : "今日はお休みモードにする";
           }
         }
+        var rdl = document.getElementById("resetDayLabel");
+        if(rdl) rdl.textContent = DAYS_K[currentDay] + "曜日";
         var nmIn = document.getElementById("childNameInput");
         var grSel = document.getElementById("childGradeSelect");
         if(!easyDirty){
@@ -3132,50 +3129,56 @@
           box.appendChild(b);
         });
       }
+      /* 曜日ごとの やること：曜日を えらんで そのまま 追加・削除する（2026-12-13 つくりかえ）
+         editTarget＝"all"（毎日＝もとの セット）か ようびの 数字。
+         ようびを えらんで はじめて 直すときに、その ようび だけの セットを 自動で つくる（ensureOwnPreset） */
+      var editTarget = "all";
+      function targetLabel(){ return editTarget === "all" ? "毎日" : DAYS_K[editTarget] + "曜日"; }
+      function dayHasOwn(d){ return presetFor(d).id !== BASE_PRESET_ID; }
+      function dropUnusedPresets(){ PRESETS = PRESETS.filter(function(p){ return p.id === BASE_PRESET_ID || daysUsing(p.id).length; }); }
+      /* 「毎日」を 直すときは ●の 曜日（その曜日だけの セット）にも おなじ 直しを する */
+      function targetPresets(){ return editTarget === "all" ? PRESETS : [editPreset()]; }
+      function secIn(p, id){ for(var i = 0; i < p.sections.length; i++) if(p.sections[i].id === id) return p.sections[i]; return null; }
+      function ensureOwnPreset(){
+        if(editTarget === "all") return;
+        var d = editTarget, cur = presetFor(d);
+        if(cur.id !== BASE_PRESET_ID && daysUsing(cur.id).length <= 1) return; /* もう その曜日 だけの セット */
+        dropUnusedPresets();
+        if(PRESETS.length >= MAX_PRESETS) return;
+        var id = "p" + Date.now().toString(36) + Math.floor(Math.random() * 1000);
+        var secs = defaultSections();
+        secs.forEach(function(sec){
+          var src = null;
+          cur.sections.forEach(function(x){ if(x.id === sec.id) src = x; });
+          sec.tasks = src ? cloneTasks(src.tasks) : [];
+        });
+        PRESETS.push({ id:id, name:DAYS_K[d] + "曜日のやること", sections:secs });
+        dayPreset[d] = id;
+        editPresetId = id;
+      }
       function renderPresetEditor(){
-        if(!presetById(editPresetId)) editPresetId = BASE_PRESET_ID;
-        var ep = editPreset();
-        var sel = document.getElementById("presetEditSelect");
-        if(sel){
-          sel.innerHTML = "";
-          PRESETS.forEach(function(p){
-            var o = document.createElement("option");
-            o.value = p.id; o.textContent = p.name;
-            sel.appendChild(o);
+        if(editTarget !== "all" && DAY_ORDER.indexOf(editTarget) < 0) editTarget = "all";
+        editPresetId = editTarget === "all" ? BASE_PRESET_ID : presetFor(editTarget).id;
+        var box = document.getElementById("dayTargetPick");
+        if(box){
+          box.innerHTML = "";
+          ["all"].concat(DAY_ORDER).forEach(function(t){
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = editTarget === t ? "on" : "";
+            b.innerHTML = (t === "all" ? "毎日" : DAYS_K[t]) + (t !== "all" && dayHasOwn(t) ? '<span class="own-dot">●</span>' : "");
+            b.setAttribute("aria-pressed", editTarget === t ? "true" : "false");
+            b.setAttribute("aria-label", t === "all" ? "毎日のやることを直す" : DAYS_K[t] + "曜日のやることを直す");
+            b.addEventListener("click", function(){ editTarget = t; renderParentPanel(); });
+            box.appendChild(b);
           });
-          sel.value = ep.id;
         }
-        var ops = document.getElementById("presetOps");
-        if(ops) ops.hidden = ep.id === BASE_PRESET_ID;
-        var rn = document.getElementById("presetRenameInput");
-        if(rn && document.activeElement !== rn) rn.value = ep.name;
         var nm = document.getElementById("editPresetName");
-        if(nm) nm.textContent = "「" + ep.name + "」";
-        var dl = document.getElementById("dayPresetList");
-        if(dl){
-          dl.innerHTML = "";
-          DAY_ORDER.forEach(function(d){
-            var row = document.createElement("div");
-            row.className = "pp-add pp-dayrow";
-            var lab = document.createElement("span");
-            lab.textContent = DAYS_K[d] + "曜日";
-            var s = document.createElement("select");
-            s.setAttribute("aria-label", DAYS_K[d] + "曜日に使うセット");
-            PRESETS.forEach(function(p){
-              var o = document.createElement("option");
-              o.value = p.id; o.textContent = p.name;
-              s.appendChild(o);
-            });
-            s.value = presetFor(d).id;
-            s.addEventListener("change", function(){
-              if(s.value === BASE_PRESET_ID) delete dayPreset[d]; else dayPreset[d] = s.value;
-              afterMissionEdit();
-              showToast(DAYS[d] + "ようびの セットを かえたよ");
-            });
-            row.appendChild(lab);
-            row.appendChild(s);
-            dl.appendChild(row);
-          });
+        if(nm) nm.textContent = "「" + targetLabel() + "」";
+        var rb = document.getElementById("missionResetDefault");
+        if(rb){
+          if(editTarget === "all"){ rb.textContent = "「毎日」を初期の内容に戻す"; rb.hidden = false; }
+          else { rb.textContent = "この曜日を「毎日」と同じに戻す"; rb.hidden = !dayHasOwn(editTarget); }
         }
       }
       function renderMissionEditor(){
@@ -3184,8 +3187,10 @@
         var info = document.getElementById("ppNeedInfo");
         if(info){
           var used = daysUsing(ep.id);
-          info.textContent = "このセットは全部で" + secsTotal(ep.sections, false) + "個（お休みの日は" + secsTotal(ep.sections, true) + "個）。たまごは" + needOf(ep.sections) + "個できると割れます（全部の4分の3）。" +
-            (used.length ? "使う曜日：" + used.map(function(d){ return DAYS_K[d]; }).join("・") + "。" : "今はどの曜日にも使っていません（下の「曜日ごとのセット」で選んでください）。") +
+          var own = DAY_ORDER.filter(dayHasOwn).map(function(d){ return DAYS_K[d]; });
+          info.textContent = targetLabel() + "のやることは全部で" + secsTotal(ep.sections, false) + "個（お休みの日は" + secsTotal(ep.sections, true) + "個）。たまごは" + needOf(ep.sections) + "個できると割れます。" +
+            (editTarget === "all" ? (own.length ? "ここで直すと、●の曜日（" + own.join("・") + "）にも同じように反映されます。" : "今はぜんぶの曜日がこのやることです。")
+              : (dayHasOwn(editTarget) ? "この曜日だけのやることです。" : "今は「毎日」と同じです。追加・削除すると、この曜日だけ変わります。")) +
             "削除したやることのチェックは消えます。";
         }
         var pick = document.getElementById("missionPicPick");
@@ -3232,41 +3237,91 @@
             del.textContent = "削除";
             del.setAttribute("aria-label", t.label + " を削除");
             del.addEventListener("click", function(){ deleteMission(sec.id, t.id); });
+            /* 言い方を かえる（例：「がっこう がんばった」→「ようちえん がんばった」） */
+            var ed = document.createElement("button");
+            ed.type = "button";
+            ed.className = "pp-edit";
+            ed.textContent = "編集";
+            ed.setAttribute("aria-label", t.label + " の言い方を変える");
+            ed.addEventListener("click", function(){ editMission(sec.id, t.id); });
             row.appendChild(lab);
+            row.appendChild(ed);
             row.appendChild(del);
             list.appendChild(row);
           });
         });
       }
       function deleteMission(secId, taskId){
+        if(!secById(secId)) return;
+        if(secsTotal(editPreset().sections, false) <= 1){ showToast("ミッションは 1こ いじょう のこしてね"); return; }
+        var t = null;
+        secById(secId).tasks.forEach(function(x){ if(x.id === taskId) t = x; });
+        if(t && !window.confirm("「" + targetLabel() + "」から「" + t.label + "」を削除しますか？（その日のチェックも消えます）")) return;
+        ensureOwnPreset();
         var sec = secById(secId);
         if(!sec) return;
-        var ep = editPreset();
-        if(secsTotal(ep.sections, false) <= 1){ showToast("ミッションは 1こ いじょう のこしてね"); return; }
-        var t = null;
-        sec.tasks.forEach(function(x){ if(x.id === taskId) t = x; });
-        if(t && !window.confirm("「" + ep.name + "」から「" + t.label + "」を削除しますか？（このセットを使う日のチェックも消えます）")) return;
-        sec.tasks = sec.tasks.filter(function(x){ return x.id !== taskId; });
+        targetPresets().forEach(function(p){
+          var sc = secIn(p, secId); if(!sc) return;
+          if(p !== editPreset() && secsTotal(p.sections, false) <= 1) return;
+          sc.tasks = sc.tasks.filter(function(x){ return x.id !== taskId; });
+        });
         pruneChecks();
         afterMissionEdit();
         showToast("ミッションを けしたよ");
+      }
+      function editMission(secId, taskId){
+        var sec0 = secById(secId), t0 = null;
+        if(!sec0) return;
+        sec0.tasks.forEach(function(x){ if(x.id === taskId) t0 = x; });
+        if(!t0) return;
+        var v = window.prompt("「" + t0.label + "」の新しい言い方（16文字まで）\n例：ようちえん がんばった", t0.label);
+        if(v === null) return;
+        v = String(v).trim().slice(0, 16);
+        if(!v || v === t0.label) return;
+        ensureOwnPreset();                 /* 曜日を えらんでいるときは その曜日だけ かえる */
+        var sec = secById(secId);
+        if(!sec) return;
+        var old = t0.label;
+        targetPresets().forEach(function(p){
+          var sc = secIn(p, secId); if(!sc) return;
+          sc.tasks.forEach(function(x){ if(x.id === taskId && (p === editPreset() || x.label === old)) x.label = v; }); /* id は そのまま＝チェックも のこる */
+        });
+        afterMissionEdit();
+        showToast("「" + v + "」に かえたよ");
       }
       function addMission(){
         var sel = document.getElementById("missionSecSelect");
         var labIn = document.getElementById("missionLabelInput");
         var picIn = document.getElementById("missionPicInput");
         var sch = document.getElementById("missionSchool");
+        if(!(labIn.value || "").trim()){ labIn.focus(); return; }
+        ensureOwnPreset();
         var sec = secById(sel ? sel.value : "");
         var label = (labIn.value || "").trim().slice(0, 16);
         if(!sec || !label){ if(labIn) labIn.focus(); return; }
         if(secsTotal(editPreset().sections, false) >= 40){ showToast("ミッションは 40こ までだよ"); return; }
         var pic = (picIn.value || "").trim() || "⭐";
-        sec.tasks.push({ id:"m" + Date.now().toString(36) + Math.floor(Math.random() * 1000), label:label, pic:pic, school:!sec.restHide && !!(sch && sch.checked) });
+        var nt = { id:"m" + Date.now().toString(36) + Math.floor(Math.random() * 1000), label:label, pic:pic, school:!sec.restHide && !!(sch && sch.checked) };
+        targetPresets().forEach(function(p){
+          var sc = secIn(p, sec.id); if(!sc) return;
+          if(p !== editPreset() && secsTotal(p.sections, false) >= 40) return;
+          sc.tasks.push(cloneTasks([nt])[0]);
+        });
         labIn.value = "";
         afterMissionEdit();
         showToast("ミッションを ついかしたよ");
       }
       function resetMissionsToDefault(){
+        if(editTarget !== "all"){
+          var d = editTarget;
+          if(!window.confirm(DAYS_K[d] + "曜日のやることを「毎日」と同じに戻しますか？（" + DAYS_K[d] + "曜日だけに追加したやることは消えます）")) return;
+          delete dayPreset[d];
+          dropUnusedPresets();
+          pruneChecks();
+          afterMissionEdit();
+          showToast(DAYS[d] + "ようびを まいにちと おなじに したよ");
+          return;
+        }
         var ep = editPreset();
         if(!window.confirm("「" + ep.name + "」を初期の内容に戻しますか？（追加したやることのチェックは消えます）")) return;
         ep.sections = defaultSections();
