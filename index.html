@@ -4171,7 +4171,9 @@
         buildChoices();
       }
       function buildChoices(){
-        var correct = pickWord(shiri.need, false);
+        /* 子どもの 正解には「ん」で おわる ことばを えらばない（えらぶしか ないと まけて しまって りふじんなので）。
+           「ん」で おわらない ことばが もう ないときは「きみの かち！」に なる */
+        var correct = pickWord(shiri.need, true);
         shiri.noCorrect = !correct;
         shiri.choices = [];
         if(correct) shiri.choices.push(correct);
