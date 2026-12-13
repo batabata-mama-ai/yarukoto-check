@@ -1,0 +1,4 @@
+# GitHub には公開する index.html だけを送る（ほかは手元だけ）
+*
+!index.html
+!.gitignore
