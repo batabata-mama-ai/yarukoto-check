@@ -3731,7 +3731,7 @@
             if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             ctx = audioCtx;
             /* iPhone：マナーモードでも きこえるように（iOS 17〜）。タップの 中で 再開する */
-            try{ if(navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
+            try{ if(navigator.audioSession) navigator.audioSession.type = "ambient"; }catch(e){} /* iPhone のマナーモードでは 音を 出さない（2026-12-13 ちえみさん） */
             if(ctx.state === "suspended" && ctx.resume) ctx.resume();
             var sb = ctx.createBufferSource(); sb.buffer = ctx.createBuffer(1, 1, 22050); sb.connect(ctx.destination); sb.start(0); /* iPhone の 音の ロックを とく */
           }catch(e){ ctx = null; }
