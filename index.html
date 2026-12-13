@@ -531,7 +531,7 @@
       .gate-box h4{margin:0 0 6px;font-size:18px;font-weight:800;text-align:center}
       .gate-box>p{margin:0 0 12px;font-size:14px;font-weight:700;color:var(--ink-soft);line-height:1.6;text-align:center}
       .gate-q{font-size:30px;font-weight:800;text-align:center;margin:4px 0 12px;letter-spacing:.04em}
-      .gate-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+      .gate-choices{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
       .gate-choice{
         border:3px solid var(--line);background:var(--card);border-radius:18px;padding:12px 4px;
         font-size:26px;font-weight:800;color:var(--ink);box-shadow:var(--shadow);min-height:58px;
@@ -962,9 +962,9 @@
       </div>
 
       <div class="parent-corner">
-        <button class="btn btn-ghost" id="parentBtn" type="button" style="width:100%;white-space:normal;line-height:1.4">🔒 大人コーナー（保護者の方へ）<br /><span style="font-size:13px">お子さんの名前・学年・お休みの曜日／記録のバックアップ</span></button>
+        <button class="btn btn-ghost" id="parentBtn" type="button" style="width:100%;white-space:normal;line-height:1.4">⚙️ 設定（保護者の方へ）<br /><span style="font-size:13px">お子さんの名前・学年・お休みの曜日／記録のバックアップ</span></button>
         <div class="parent-panel" id="parentPanel" hidden>
-          <h4>🔒 大人コーナー（保護者の方へ）</h4>
+          <h4>⚙️ 設定（保護者の方へ）</h4>
           <div class="pp-easy">
             <div class="pp-step">① かんたん設定（3つだけ）</div>
             <p class="pp-note">はじめに、この3つを決めれば使えます。決めたら下の「保存する」を押してください。</p>
@@ -2942,14 +2942,16 @@
       }
       function openGate(action){
         gateAction = action;
-        var a = 2 + Math.floor(Math.random() * 7);   /* 2〜8 */
-        var b = 2 + Math.floor(Math.random() * 7);   /* 2〜8 */
-        gateAnswer = a + b;
-        document.getElementById("gateQ").textContent = a + " ＋ " + b + " ＝ ？";
+        /* 子どもが とけない むずかしさに する：2けた × 1けた（13〜19 × 6〜9）。
+           えらぶ こたえは 4つ。にている かず（±1・±10 など）を まぜて あてずっぽうで あたりにくく */
+        var a = 13 + Math.floor(Math.random() * 7);  /* 13〜19 */
+        var b = 6 + Math.floor(Math.random() * 4);   /* 6〜9 */
+        gateAnswer = a * b;
+        document.getElementById("gateQ").textContent = a + " × " + b + " ＝ ？";
         document.getElementById("gateMsg").textContent = "";
         var opts = [gateAnswer];
-        while(opts.length < 3){
-          var cand = gateAnswer + [-3, -2, -1, 1, 2, 3, 10][Math.floor(Math.random() * 7)];
+        while(opts.length < 4){
+          var cand = gateAnswer + [-10, -9, -1, 1, 9, 10, b, -b][Math.floor(Math.random() * 8)];
           if(cand > 0 && opts.indexOf(cand) < 0) opts.push(cand);
         }
         opts = shuffleArr(opts.slice());
@@ -2966,9 +2968,10 @@
               closeGate();
               if(fn) fn();
             } else {
-              document.getElementById("gateMsg").textContent = "ちがうみたい… おとなの ひとに たすけてもらってね";
-              btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong");
               popSound(false);
+              /* まちがえたら べつの もんだいに かえる（じゅんばんに おして あてるのを ふせぐ） */
+              openGate(gateAction);
+              document.getElementById("gateMsg").textContent = "ちがうみたい… おとなの ひとに たすけてもらってね";
             }
           });
           box.appendChild(btn);
