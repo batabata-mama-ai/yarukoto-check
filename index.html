@@ -684,6 +684,15 @@
         box-shadow:0 4px 0 #239551;
       }
       .btn-toplay:active{transform:translateY(3px);box-shadow:none}
+      .btn-share{
+        background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:999px;
+        font-size:16px;font-weight:800;padding:10px 18px;min-height:50px;width:100%;margin-bottom:10px;
+      }
+      .btn-share[hidden]{display:none}
+      .zukan-total{font-size:16px;font-weight:800;text-align:center;margin:4px 0 10px}
+      .zukan-total b{font-size:22px;color:var(--red-deep)}
+      .app-links{text-align:center;font-size:13.5px;font-weight:700;line-height:1.8;margin:10px 0 0}
+      .app-links a{color:var(--blue-deep);font-weight:800}
       .confetti{position:fixed;z-index:90;pointer-events:none;animation:confFall linear forwards}
       @keyframes confFall{0%{transform:translateY(-4vh) rotate(0deg);opacity:1}100%{transform:translateY(104vh) rotate(560deg);opacity:.7}}
 
@@ -900,6 +909,7 @@
         <h3>👾 モンスターずかん</h3>
         <p>ミッションを <span class="needN">12</span>こ できると、たまごが われて モンスターが うまれるよ！ 「いつもの なかま」が 40ひき、つきごとの「きせつの なかま」が 36ひき。たりない ときは、おやすみの日の「おてつだい」で ためた ⭐スターちょきんで おぎなえるよ。たまごの いろで レアかも？が わかるよ。ぜんぶ できなくても だいじょうぶ！</p>
         <p class="grow-note">いつもの なかまは、おなじ モンスターが 2ひきめに うまれると しんか、3びきめで さいしゅう しんか！ すがたが かわるよ。きせつの なかまは、その月にしか あえない めずらしい なかま（しんかは しないよ）。</p>
+        <div class="zukan-total">あつめた なかま <b id="monTotalGot">0</b> / <span id="monTotalAll">76</span> ひき</div>
         <h4 class="zukan-sub">🏠 いつもの なかま</h4>
         <div class="monster-grid" id="monsterGrid"></div>
         <div class="collection-total">いつもの なかま <b id="monsterTotal">0</b> / 40 ひき <span class="reading" id="monsterTotalReading"></span></div>
@@ -959,21 +969,21 @@
             <div class="pp-add">
               <select id="childGradeSelect" aria-label="お子さんの学年">
                 <option value="">えらんでください</option>
-                <option value="k1">年少</option><option value="k2">年中</option><option value="k3">年長</option>
+                <option value="pre0">入学前（まだ字が読めない）</option><option value="pre1">入学前（ひらがなが読める）</option>
                 <option value="1">小学1年生</option><option value="2">小学2年生</option><option value="3">小学3年生</option>
                 <option value="4">小学4年生</option><option value="5">小学5年生</option><option value="6">小学6年生</option>
               </select>
             </div>
             <label>Q3. お休みの曜日（毎週）</label>
-            <p class="pp-note">選んだ曜日は「お休みの日モード」になります。「帰ってから」と「学校の日だけ」のミッションが隠れて、お手伝いが出ます。</p>
+            <p class="pp-note">選んだ曜日は「お休みの日モード」になります。「帰ってから」と「学校の日だけ」のやることが隠れて、お手伝いが出ます。</p>
             <div class="pp-week" id="restDayPick"></div>
-            <button class="btn pp-save" id="childNameSave" type="button">✅ この内容で保存する</button>
+            <button class="btn pp-save" id="childNameSave" type="button">💾 ほぞんする（スマホに残す）</button>
             <p class="pp-saved" id="easySavedText" aria-live="polite"></p>
           </div>
           <details class="pp-more" id="ppMore">
-            <summary>⚙️ こまかい設定（必要なときだけ）<span>きょうだい・祝日・ミッション・お手伝い・シール</span></summary>
+            <summary>⚙️ こまかい設定（必要なときだけ）<span>きょうだい・祝日・やること・お手伝い・シール</span></summary>
           <label for="kidAddInput">👧👦 きょうだいで使う</label>
-          <p class="pp-note">子どもを追加すると、画面の一番上に名前のボタンが出て、タップで切り替えられます。チェック・図鑑・スター・ミッション・お休みの日などの記録は、子どもごとに別々です。</p>
+          <p class="pp-note">子どもを追加すると、画面の一番上に名前のボタンが出て、タップで切り替えられます。チェック・図鑑・ごほうびの星・やること・お休みの日などの記録は、子どもごとに別々です。</p>
           <div id="kidList"></div>
           <div class="pp-add">
             <input id="kidAddInput" type="text" maxlength="10" placeholder="例：ゆい" autocomplete="off" />
@@ -982,7 +992,7 @@
           <label>🎌 祝日・振替休日</label>
           <p id="restToggleText"></p>
           <button class="btn btn-ghost" id="restToggleBtn" type="button" style="width:100%">お休みモード</button>
-          <label for="presetEditSelect">📋 ミッションのセット</label>
+          <label for="presetEditSelect">📋 やることのセット</label>
           <p class="pp-note">「毎日のミッション」のほかに、習い事の日などのセットを作れます（「毎日のミッション」をコピーして作り、そこから追加・削除します）。</p>
           <div class="pp-add">
             <input id="presetNameInput" type="text" maxlength="12" placeholder="例：スイミングの日" autocomplete="off" />
@@ -1001,10 +1011,10 @@
             </div>
             <button class="btn btn-ghost" id="presetDeleteBtn" type="button" style="width:100%;margin-bottom:6px">🗑️ このセットを削除</button>
           </div>
-          <label for="missionLabelInput"><span id="editPresetName"></span>のミッションの追加・削除</label>
+          <label for="missionLabelInput"><span id="editPresetName"></span>のやることの追加・削除</label>
           <p class="pp-note" id="ppNeedInfo"></p>
           <div class="pp-add">
-            <select id="missionSecSelect" aria-label="どの時間帯のミッションか">
+            <select id="missionSecSelect" aria-label="どの時間帯のやることか">
               <option value="asa">朝</option>
               <option value="kaeru">帰ってから</option>
               <option value="yoru">夜</option>
@@ -1026,14 +1036,14 @@
           </div>
           <div id="customHelpList"></div>
           <label for="stickerCostSelect">🌟 シール（ごほうびステッカー）</label>
-          <p class="pp-note">「シール」タブで、貯めたスターとシールを交換できます。スターはお手伝い1回で1個、たまごが割れると1個もらえます（たまごを割るのに足りないときに使うスターと同じものです）。</p>
+          <p class="pp-note">「シール」タブで、貯めたごほうびの星（子どもの画面では「⭐スター」）とシールを交換できます。ごほうびの星はお手伝い1回で1個、たまごが割れると1個もらえます（たまごを割るのに足りないときに使うごほうびの星と同じものです）。</p>
           <div class="pp-add" style="align-items:center">
-            <span style="flex:1;font-size:14.5px;font-weight:800">シール1枚に必要なスター</span>
-            <select id="stickerCostSelect" aria-label="シール1枚に必要なスター" style="flex:none;width:92px"></select>
+            <span style="flex:1;font-size:14.5px;font-weight:800">シール1枚に必要なごほうびの星</span>
+            <select id="stickerCostSelect" aria-label="シール1枚に必要なごほうびの星" style="flex:none;width:92px"></select>
           </div>
           <p class="pp-note" id="ppStarInfo"></p>
           <div class="pp-add">
-            <select id="starAdjSelect" aria-label="あげる・減らすスターの数" style="flex:none;width:84px">
+            <select id="starAdjSelect" aria-label="あげる・減らすごほうびの星の数" style="flex:none;width:84px">
               <option value="1">1個</option><option value="2">2個</option><option value="3" selected>3個</option><option value="5">5個</option><option value="10">10個</option>
             </select>
             <button class="btn btn-ghost" id="starGiveBtn" type="button" style="flex:1">あげる</button>
@@ -1052,6 +1062,7 @@
         </div>
       </div>
 
+      <p class="app-links" id="appLinks" hidden></p>
       <p class="note">チェック・ずかん・ことばずかん・しゅうかんの きろくは ぜんぶ このスマホの なかに ほぞんされます。<br />インターネットが なくても あそべるよ。がめんを こうしんしても 0には もどりません。<br />リセットは おとなの ひとだけ（けいさんロックつき）。おうちのひとと いっしょに 見てね。</p>
       </div><!-- /panel-week -->
 
@@ -1096,6 +1107,7 @@
         <h2 id="celeTitle">たまごが <span class="y">われた！</span></h2>
         <div class="stars-row" id="celeStars" aria-hidden="true">★★★★★</div>
         <p id="celeText">クリア！</p>
+        <button class="btn-share" id="celeShare" type="button">📸 きょうの きろくを がぞうにする</button>
         <button class="btn-toplay" id="celePlay" type="button">🎮 このモンスターと あそぶ</button>
         <button class="btn-close" id="celeClose" type="button">やったー！ 🎉</button>
       </div>
@@ -1446,7 +1458,7 @@
       var restManual = {};        /* ようび -> 手動おやすみモードをONにした日付（その日だけ有効） */
       var restDays = { 0:true, 6:true }; /* おやすみの ようび（おとなコーナーで えらぶ。既定は ど・にち） */
       var childName = "";
-      var childGrade = ""; /* 学年（大人コーナーのかんたん設定）。k1〜k3＝年少〜年長、1〜6＝小学生 */
+      var childGrade = ""; /* 学年（大人コーナーのかんたん設定）。pre0＝入学前（まだ読めない）・pre1＝入学前（ひらがな）、1〜6＝小学生 */
       var myIcon = "";            /* じぶんの アイコン（""=ほし、"m:モンスターID"、"s:シールID"） */
       var iconsOwned = {};        /* ⭐で もらった アイコン（いちど もらえば なんかいでも えらべる） */
       var ICON_COST = 3;          /* はじめて つかう アイコンに ひつような ⭐ */         /* こどもの なまえ（はじめて ひらいたときに きく） */
@@ -2338,6 +2350,13 @@
       }
 
       function renderCollection(){
+        /* ずかんの数（10行目③）：あつめた数 ／ ぜんぶ */
+        var allIds = REGULAR_MONSTERS.map(function(d){ return d.id; });
+        Object.keys(SEASON_MONSTERS).forEach(function(mo){ SEASON_MONSTERS[mo].forEach(function(d, i){ allIds.push(seasonMonsterId(mo, RARITY_KEYS[i])); }); });
+        var gotAll = allIds.filter(function(id){ return collection.indexOf(id) >= 0; }).length;
+        var tg = document.getElementById("monTotalGot"), ta = document.getElementById("monTotalAll");
+        if(tg) tg.textContent = gotAll;
+        if(ta) ta.textContent = allIds.length;
         var grid = document.getElementById("monsterGrid");
         grid.innerHTML = "";
         REGULAR_GROUPS.forEach(function(g){
@@ -2721,6 +2740,7 @@
         overlay.classList.toggle("view", !isNew);
         document.getElementById("rewardEgg").innerHTML = hatchEggSVG(m.rarity, m.eggColor);
         document.getElementById("rewardMonster").innerHTML = monsterSVG(m);
+        document.getElementById("celeShare").hidden = !isNew;
         document.getElementById("celeTitle").innerHTML = isNew ? 'たまごが <span class="y">われた！</span>' : "モンスター<span class='y'>ずかん</span>";
         document.getElementById("celeStars").textContent = m.rarity === "super" ? "★★★" : (m.rarity === "rare" ? "★★" : "★");
         var cnt = hatchCount[mid] || 0, st = stageForCount(cnt);
@@ -2740,6 +2760,86 @@
         overlay.classList.add("show");
         if(isNew) fanfare(); else popSound(true);
       }
+      /* ---------- note・Instagram の案内（10行目②）----------
+         決まったら ここに書く。空のあいだは 案内を出さない */
+      var NOTE_URL = "";      /* 例："https://note.com/○○/n/○○" */
+      var IG_HANDLE = "";     /* 例："yarukoto_mama"（@は つけない） */
+      (function(){
+        var el = document.getElementById("appLinks");
+        if(!el || (!NOTE_URL && !IG_HANDLE)) return;
+        var h = [];
+        if(NOTE_URL) h.push('📝 つくりかたは こちら → <a href="' + escHtml(NOTE_URL) + '" target="_blank" rel="noopener">note</a>');
+        if(IG_HANDLE) h.push('📷 Instagram <a href="https://www.instagram.com/' + encodeURIComponent(IG_HANDLE) + '/" target="_blank" rel="noopener">@' + escHtml(IG_HANDLE) + "</a>");
+        el.innerHTML = h.join("<br />");
+        el.hidden = false;
+      })();
+      /* ---------- きょうのシェア画像（10行目①）----------
+         日付・モンスター・できた数だけの画像。子どもの名前は入れない（SNSに上げても安心なように）。
+         スマホは共有メニュー（ストーリー・Threads など）、出せないときは画像をダウンロード */
+      function monsterImageSrc(m){
+        var h = monsterSVG(m);
+        var mm = h.match(/^<img[^>]*src="([^"]+)"/);
+        if(mm) return mm[1].replace(/&amp;/g, "&");
+        if(h.indexOf("xmlns=") < 0) h = h.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="480" height="480" ');
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(h);
+      }
+      function makeShareImage(mid, done){
+        var m = monsterById(mid);
+        if(!m) return;
+        var W = 1080, H = 1350;
+        var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        var g = cv.getContext("2d");
+        var F = '"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif';
+        g.fillStyle = "#fff8e7"; g.fillRect(0, 0, W, H);
+        g.fillStyle = "#ffe08a";
+        for(var y = 30; y < H; y += 60) for(var x = (y / 60 % 2) * 30 + 30; x < W; x += 60){ g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fill(); }
+        g.fillStyle = "#ffffff"; g.strokeStyle = "#5b3a1e"; g.lineWidth = 10;
+        if(g.roundRect){ g.beginPath(); g.roundRect(70, 70, W - 140, H - 140, 60); g.fill(); g.stroke(); }
+        else { g.fillRect(70, 70, W - 140, H - 140); g.strokeRect(70, 70, W - 140, H - 140); }
+        var t = new Date();
+        g.fillStyle = "#5b3a1e"; g.textAlign = "center";
+        g.font = "800 54px " + F;
+        g.fillText(t.getFullYear() + "年" + (t.getMonth() + 1) + "月" + t.getDate() + "日（" + DAYS_K[t.getDay()] + "）", W / 2, 190);
+        g.font = "800 76px " + F; g.fillStyle = "#e8443a";
+        g.fillText("たまごが われた！", W / 2, 300);
+        var img = new Image();
+        img.onload = function(){
+          g.drawImage(img, W / 2 - 260, 340, 520, 520);
+          g.fillStyle = "#5b3a1e"; g.font = "800 64px " + F;
+          g.fillText("「" + m.name + "」が うまれたよ", W / 2, 950);
+          var n = missionCount(jsDay);
+          g.font = "800 58px " + F;
+          g.fillText("きょう できた やること " + n + "こ", W / 2, 1050);
+          g.font = "700 40px " + F; g.fillStyle = "#8a6a4a";
+          g.fillText("🥚 やることチェック", W / 2, 1180);
+          done(cv);
+        };
+        img.onerror = function(){ showToast("がぞうが つくれなかったよ"); };
+        img.src = monsterImageSrc(m);
+      }
+      document.getElementById("celeShare").addEventListener("click", function(){
+        if(!overlayMonsterId) return;
+        makeShareImage(overlayMonsterId, function(cv){
+          cv.toBlob(function(blob){
+            if(!blob){ showToast("がぞうが つくれなかったよ"); return; }
+            var t = new Date();
+            var fname = "yarukoto_" + t.getFullYear() + ("0" + (t.getMonth() + 1)).slice(-2) + ("0" + t.getDate()).slice(-2) + ".png";
+            var file = null;
+            try{ file = new File([blob], fname, { type:"image/png" }); }catch(e){}
+            /* スマホ：共有メニューを出す（ストーリーなどに そのまま送れる） */
+            if(file && navigator.canShare && navigator.canShare({ files:[file] })){
+              navigator.share({ files:[file] }).catch(function(){});
+              return;
+            }
+            /* パソコンなど：画像をダウンロード */
+            var a = document.createElement("a");
+            a.href = URL.createObjectURL(blob); a.download = fname;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+            showToast("がぞうを ほぞんしたよ");
+          }, "image/png");
+        });
+      });
       document.getElementById("celeClose").addEventListener("click", function(){
         document.getElementById("overlay").classList.remove("show");
         confetti();
@@ -2942,8 +3042,8 @@
           } else {
             btn.style.display = "";
             var on = restManual[jsDay] === todayStr();
-            t.textContent = "今日（" + DAYS_K[jsDay] + "曜日）のお休みモードは " + (on ? "ON（お手伝いモード）" : "OFF（ふつうのミッション）") + " です。祝日や振替休日の日に使ってください（その日だけ有効）。";
-            btn.textContent = on ? "ふつうのミッションに戻す" : "今日はお休みモードにする";
+            t.textContent = "今日（" + DAYS_K[jsDay] + "曜日）のお休みモードは " + (on ? "ON（お手伝いモード）" : "OFF（ふつうのやること）") + " です。祝日や振替休日の日に使ってください（その日だけ有効）。";
+            btn.textContent = on ? "ふつうのやることに戻す" : "今日はお休みモードにする";
           }
         }
         var nmIn = document.getElementById("childNameInput");
@@ -3075,7 +3175,7 @@
           var used = daysUsing(ep.id);
           info.textContent = "このセットは全部で" + secsTotal(ep.sections, false) + "個（お休みの日は" + secsTotal(ep.sections, true) + "個）。たまごは" + needOf(ep.sections) + "個できると割れます（全部の4分の3）。" +
             (used.length ? "使う曜日：" + used.map(function(d){ return DAYS_K[d]; }).join("・") + "。" : "今はどの曜日にも使っていません（下の「曜日ごとのセット」で選んでください）。") +
-            "削除したミッションのチェックは消えます。";
+            "削除したやることのチェックは消えます。";
         }
         var pick = document.getElementById("missionPicPick");
         if(pick && !pick.childNodes.length){
@@ -3157,7 +3257,7 @@
       }
       function resetMissionsToDefault(){
         var ep = editPreset();
-        if(!window.confirm("「" + ep.name + "」を初期の内容に戻しますか？（追加したミッションのチェックは消えます）")) return;
+        if(!window.confirm("「" + ep.name + "」を初期の内容に戻しますか？（追加したやることのチェックは消えます）")) return;
         ep.sections = defaultSections();
         if(ep.id === BASE_PRESET_ID) SECTIONS = ep.sections;
         pruneChecks();
@@ -3298,7 +3398,7 @@
         var c = null;
         store.children.forEach(function(x){ if(x.id === id) c = x; });
         if(!c) return;
-        if(!window.confirm("「" + kidName(c) + "」の記録を全部削除しますか？（チェック・図鑑・スターなど。元に戻せません）")) return;
+        if(!window.confirm("「" + kidName(c) + "」の記録を全部削除しますか？（チェック・図鑑・ごほうびの星など。元に戻せません）")) return;
         store.children = store.children.filter(function(x){ return x.id !== id; });
         delete store.data[id];
         if(id === store.current){
@@ -3333,7 +3433,7 @@
         setChildName(document.getElementById("childNameInput").value);
         easyDirty = false;
         var b = document.getElementById("childNameSave");
-        if(b){ b.classList.remove("dirty"); b.textContent = "✅ この内容で保存する"; }
+        if(b){ b.classList.remove("dirty"); b.textContent = "💾 ほぞんする（スマホに残す）"; }
         renderParentPanel();
         var st = document.getElementById("easySavedText"); if(st) st.textContent = "✔ 保存しました";
         showToast("せっていを ほぞんしたよ");
@@ -3647,7 +3747,7 @@
           sel.value = String(stickerCost);
         }
         var info = document.getElementById("ppStarInfo");
-        if(info) info.textContent = "今のスター：" + starBank + "個（" + (childName || "選択中の子ども") + "）。ごほうびとして足したり、減らしたりできます。";
+        if(info) info.textContent = "今のごほうびの星：" + starBank + "個（" + (childName || "選択中の子ども") + "）。ごほうびとして足したり、減らしたりできます。";
       }
       (function(){
         var sel = document.getElementById("stickerCostSelect");
