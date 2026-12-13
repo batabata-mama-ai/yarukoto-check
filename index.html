@@ -3811,12 +3811,11 @@
       function gameDef(id){ for(var i=0;i<GAME_DEFS.length;i++) if(GAME_DEFS[i].id===id) return GAME_DEFS[i]; return GAME_DEFS[0]; }
       /* 学年で 出す ゲームを かえる（大人コーナーの かんたん設定 Q2）
          まだ字が読めない（pre0）：字を 読まなくても あそべる ものだけ（じゃんけん・かず・とけい）＋ よみあげ🔊
-         ひらがなが読める（pre1）：かんじ だけ かくす ＋ よみあげ🔊
+         ひらがなが読める（pre1）：ぜんぶ（かんじは 1年生の かんじ）＋ よみあげ🔊
          小学生・未設定：ぜんぶ */
       var NO_READ_GAMES = ["janken", "kazu", "tokei"];
       function allowedGames(){
         if(childGrade === "pre0") return GAME_DEFS.filter(function(g){ return NO_READ_GAMES.indexOf(g.id) >= 0; });
-        if(childGrade === "pre1") return GAME_DEFS.filter(function(g){ return g.id !== "kanji"; });
         return GAME_DEFS;
       }
       function needsReadAloud(){ return childGrade === "pre0" || childGrade === "pre1"; }
