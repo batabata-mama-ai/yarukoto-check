@@ -1,4 +1,5 @@
-# GitHub には公開する index.html だけを送る（ほかは手元だけ）
+# GitHub（公開）には 無料版の index.html だけを送る（ほかは手元だけ）
+# 元ファイル（src/）・build.py・完全版は 有料版の作り方や中身が分かるので 送らない
 *
 !index.html
 !.gitignore
