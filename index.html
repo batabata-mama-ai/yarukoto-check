@@ -464,6 +464,8 @@
         background:var(--card-soft);border-left:3px solid var(--line);border-bottom:3px solid var(--line);
         transform:rotate(45deg);
       }
+      .speak-btn{flex:none;width:56px;height:56px;border-radius:50%;border:3px solid var(--line);background:var(--card);font-size:26px;padding:0}
+      .speak-btn:active{transform:scale(.94)}
       .speech .who{font-size:12.5px;color:var(--ink-soft);display:block;margin-bottom:2px}
 
       .janken-hands{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
@@ -3433,6 +3435,7 @@
       function saveEasySettings(){
         childGrade = document.getElementById("childGradeSelect").value || "";
         if(pendingRest){ restDays = pendingRest; pendingRest = null; }
+        if(typeof renderPlay === "function") try{ renderPlay(); }catch(e){}
         setChildName(document.getElementById("childNameInput").value);
         easyDirty = false;
         var b = document.getElementById("childNameSave");
@@ -3806,7 +3809,37 @@
         { id:"tokei", label:"とけい", icon:"🕐" }
       ];
       function gameDef(id){ for(var i=0;i<GAME_DEFS.length;i++) if(GAME_DEFS[i].id===id) return GAME_DEFS[i]; return GAME_DEFS[0]; }
+      /* 学年で 出す ゲームを かえる（大人コーナーの かんたん設定 Q2）
+         まだ字が読めない（pre0）：字を 読まなくても あそべる ものだけ（じゃんけん・かず・とけい）＋ よみあげ🔊
+         ひらがなが読める（pre1）：かんじ だけ かくす ＋ よみあげ🔊
+         小学生・未設定：ぜんぶ */
+      var NO_READ_GAMES = ["janken", "kazu", "tokei"];
+      function allowedGames(){
+        if(childGrade === "pre0") return GAME_DEFS.filter(function(g){ return NO_READ_GAMES.indexOf(g.id) >= 0; });
+        if(childGrade === "pre1") return GAME_DEFS.filter(function(g){ return g.id !== "kanji"; });
+        return GAME_DEFS;
+      }
+      function needsReadAloud(){ return childGrade === "pre0" || childGrade === "pre1"; }
+      function dailyGameFor(){ var a = allowedGames(); return a[Math.abs(DAY_EPOCH) % a.length]; }
       var DAILY_GAME = GAME_DEFS[Math.abs(DAY_EPOCH) % GAME_DEFS.length];
+      function startGameIfNeeded(id){
+        if(id === "shiri" && !shiri.active) startShiritori();
+        if(id === "kazu" && !kazu.active) startKazu();
+        if(id === "keisan" && !keisan.active) startKeisan();
+        if(id === "hiragana" && !hiragana.active) startHiragana();
+        if(id === "tokei" && !tokei.active) startTokei();
+        if(id === "kanji" && !kanji.active) startKanji();
+      }
+      /* よみあげ：ふきだしの ことばを こえで よむ（字が よめない子 むけ） */
+      function speakText(t){
+        if(!window.speechSynthesis || !t) return;
+        try{
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(String(t).replace(/[⭐★☆✊✌️✋🔊]/g, ""));
+          u.lang = "ja-JP"; u.rate = 0.9;
+          window.speechSynthesis.speak(u);
+        }catch(e){}
+      }
       var DAILY_OBJ = ["🍇","🍎","🍓","🍊","⭐","🌸","🐰"][jsDay]; /* weekday object for kazu/keisan */
       var HIRA_ROWS = [
         { label:"あ行", kanas:["あ","い","う","え","お"] },
@@ -3891,11 +3924,15 @@
         var pm = partnerMonster();
         var dateLabel = (TODAY_DATE.getMonth() + 1) + "がつ" + TODAY_DATE.getDate() + "にち（" + DAYS[jsDay] + "ようび）";
         var tabsHtml = "";
-        GAME_DEFS.forEach(function(g){
+        var okGames = allowedGames();
+        DAILY_GAME = dailyGameFor();
+        if(!okGames.some(function(g){ return g.id === gameTab; })){ gameTab = DAILY_GAME.id; startGameIfNeeded(gameTab); }
+        okGames.forEach(function(g){
           tabsHtml += '<button type="button" class="game-tab' + (gameTab === g.id ? " active" : "") + '" data-game="' + g.id + '"><span class="gt-label">' + g.icon + " " + g.label + "</span>" + (g.id === DAILY_GAME.id ? '<span class="rec">★きょうのおすすめ</span>' : "") + "</button>";
         });
         function stageHtml(prefix){
-          return '<div class="stage"><div class="stage-monster">' + monsterSVG(pm) + '</div><div class="speech"><span class="who">' + pm.name + '</span><span id="' + prefix + 'Speech"></span></div></div>';
+          var say = needsReadAloud() ? '<button type="button" class="speak-btn" data-speak="' + prefix + 'Speech" aria-label="よみあげる">🔊</button>' : "";
+          return '<div class="stage"><div class="stage-monster">' + monsterSVG(pm) + '</div><div class="speech"><span class="who">' + pm.name + '</span><span id="' + prefix + 'Speech"></span></div>' + say + '</div>';
         }
         body.innerHTML =
           '<div class="daily-banner"><div class="d-title">🌟 ' + dateLabel + ' の おすすめは「' + DAILY_GAME.icon + " " + DAILY_GAME.label + '」</div>' +
@@ -3933,6 +3970,13 @@
             if(gameTab === "tokei" && !tokei.active) startTokei();
             if(gameTab === "kanji" && !kanji.active) startKanji();
             renderPlay();
+          });
+        }
+        var sbtns = body.querySelectorAll(".speak-btn");
+        for(var si = 0; si < sbtns.length; si++){
+          sbtns[si].addEventListener("click", function(){
+            var el = document.getElementById(this.getAttribute("data-speak"));
+            if(el) speakText(el.textContent);
           });
         }
         var dgo = document.getElementById("dailyGoBtn");
