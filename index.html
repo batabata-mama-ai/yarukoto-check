@@ -3810,10 +3810,10 @@
       ];
       function gameDef(id){ for(var i=0;i<GAME_DEFS.length;i++) if(GAME_DEFS[i].id===id) return GAME_DEFS[i]; return GAME_DEFS[0]; }
       /* 学年で 出す ゲームを かえる（大人コーナーの かんたん設定 Q2）
-         まだ字が読めない（pre0）：字を 読まなくても あそべる ものだけ（じゃんけん・かず・とけい）＋ よみあげ🔊
+         まだ字が読めない（pre0）：字を 読まなくても あそべる ものだけ（じゃんけん・かず・しりとり＝絵で えらべる）＋ よみあげ🔊
          ひらがなが読める（pre1）：ぜんぶ（かんじは 1年生の かんじ）＋ よみあげ🔊
          小学生・未設定：ぜんぶ */
-      var NO_READ_GAMES = ["janken", "kazu", "tokei"];
+      var NO_READ_GAMES = ["janken", "kazu", "shiri"];
       function allowedGames(){
         if(childGrade === "pre0") return GAME_DEFS.filter(function(g){ return NO_READ_GAMES.indexOf(g.id) >= 0; });
         return GAME_DEFS;
@@ -3955,14 +3955,14 @@
           '<div class="game-tabs" role="tablist">' + tabsHtml + "</div>" +
           '<div class="game-panel' + (gameTab === "janken" ? " active" : "") + '" id="panelJanken">' +
             '<div class="stage"><div class="stage-monster" id="jkMonster">' + monsterSVG(pm) + '</div>' +
-            '<div class="speech"><span class="who">' + pm.name + '</span><span id="jkSpeech"></span></div></div>' +
+            '<div class="speech"><span class="who">' + pm.name + '</span><span id="jkSpeech"></span></div>' + (needsReadAloud() ? '<button type="button" class="speak-btn" data-speak="jkSpeech" aria-label="よみあげる">🔊</button>' : '') + '</div>' +
             '<div class="janken-hands" id="jkHands"></div>' +
             '<div class="janken-result" id="jkResult" aria-live="polite"></div>' +
             '<div class="janken-score" id="jkScore"></div>' +
           "</div>" +
           '<div class="game-panel' + (gameTab === "shiri" ? " active" : "") + '" id="panelShiri">' +
             '<div class="stage"><div class="stage-monster" id="shMonster">' + monsterSVG(pm) + '</div>' +
-            '<div class="speech"><span class="who">' + pm.name + '</span><span id="shSpeech"></span></div></div>' +
+            '<div class="speech"><span class="who">' + pm.name + '</span><span id="shSpeech"></span></div>' + (needsReadAloud() ? '<button type="button" class="speak-btn" data-speak="shSpeech" aria-label="よみあげる">🔊</button>' : '') + '</div>' +
             '<div class="shiri-chain" id="shChain"></div>' +
             '<div id="shMain"></div>' +
             '<div class="learned"><h4>📖 ことばずかん</h4><p>あそんだ ことばが ここに たまるよ。えと ひらがなを 見て、こえに だして よんでみよう！</p><div class="learned-row" id="learnedRow"></div></div>' +
