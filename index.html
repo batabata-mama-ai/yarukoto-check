@@ -2942,16 +2942,19 @@
       }
       function openGate(action){
         gateAction = action;
-        /* 子どもが とけない むずかしさに する：2けた × 1けた（13〜19 × 6〜9）。
+        /* 大人は すぐ とけて、小さい子には むずかしい：2けた ＋ 2けた（くりあがり あり）。
            えらぶ こたえは 4つ。にている かず（±1・±10 など）を まぜて あてずっぽうで あたりにくく */
-        var a = 13 + Math.floor(Math.random() * 7);  /* 13〜19 */
-        var b = 6 + Math.floor(Math.random() * 4);   /* 6〜9 */
-        gateAnswer = a * b;
-        document.getElementById("gateQ").textContent = a + " × " + b + " ＝ ？";
+        var a, b;
+        do {
+          a = 16 + Math.floor(Math.random() * 34);   /* 16〜49 */
+          b = 16 + Math.floor(Math.random() * 34);   /* 16〜49 */
+        } while((a % 10) + (b % 10) < 10);           /* 一の位が くりあがる ものだけ */
+        gateAnswer = a + b;
+        document.getElementById("gateQ").textContent = a + " ＋ " + b + " ＝ ？";
         document.getElementById("gateMsg").textContent = "";
         var opts = [gateAnswer];
         while(opts.length < 4){
-          var cand = gateAnswer + [-10, -9, -1, 1, 9, 10, b, -b][Math.floor(Math.random() * 8)];
+          var cand = gateAnswer + [-10, -9, -1, 1, 9, 10, 11, -11][Math.floor(Math.random() * 8)];
           if(cand > 0 && opts.indexOf(cand) < 0) opts.push(cand);
         }
         opts = shuffleArr(opts.slice());
