@@ -3466,7 +3466,7 @@
       var parentBtn = document.getElementById("parentBtn");
       if(parentBtn){
         parentBtn.addEventListener("click", function(){ openGate(showParentPanel); });
-        addLongPress(parentBtn, showParentPanel);
+        /* 3秒長押しの近道は外した（子どもが見つけると ロックの いみが なくなるので。2026-12-13） */
       }
       var parentCloseBtn = document.getElementById("parentClose");
       if(parentCloseBtn) parentCloseBtn.addEventListener("click", function(){
